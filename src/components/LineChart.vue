@@ -165,6 +165,10 @@ function updateChart() {
   
   chartInstance.value.setOption(option, true)
   
+  chartInstance.value.dispatchAction({
+    type: 'hideTip'
+  })
+  
   if (store.selectedCategory !== null) {
     const selectedSeriesIndex = visibleSeries.findIndex(s => s.name === store.selectedCategory)
     if (selectedSeriesIndex >= 0) {
@@ -176,12 +180,10 @@ function updateChart() {
   }
   
   if (store.selectedPointIndex !== null) {
-    visibleSeries.forEach((_, seriesIndex) => {
-      chartInstance.value?.dispatchAction({
-        type: 'showTip',
-        seriesIndex,
-        dataIndex: store.selectedPointIndex!
-      })
+    chartInstance.value.dispatchAction({
+      type: 'showTip',
+      seriesIndex: 0,
+      dataIndex: store.selectedPointIndex
     })
   }
 }
