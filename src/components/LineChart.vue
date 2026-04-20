@@ -44,32 +44,69 @@ function updateChart() {
     store.isSeriesVisible(series.name)
   )
   
-  const series: echarts.SeriesOption[] = visibleSeries.map(series => ({
-    name: series.name,
-    type: 'line',
-    data: series.data,
-    smooth: true,
-    symbol: 'circle',
-    symbolSize: (dataIndex: number) => {
-      const isSelectedPoint = store.selectedPointIndex === dataIndex
-      const isCategorySelected = store.selectedCategory === series.name
-      return isSelectedPoint && isCategorySelected ? 12 : 8
-    },
-    emphasis: {
-      itemStyle: {
-        borderWidth: 4
-      }
-    },
-    lineStyle: {
-      width: 3,
-      color: series.color
-    },
-    itemStyle: {
+  const selectedPointMarkLine: echarts.SeriesOption['markLine'] = 
+    store.selectedPointIndex !== null
+      ? {
+          silent: true,
+          symbol: ['none', 'none'],
+          label: {
+            show: false
+          },
+          lineStyle: {
+            type: 'dashed',
+            color: '#5470c6',
+            width: 2
+          },
+          animation: true,
+          animationDuration: 300,
+          data: [
+            {
+              xAxis: store.selectedPointIndex
+            }
+          ]
+        }
+      : undefined
+  
+  const series: echarts.SeriesOption[] = visibleSeries.map((series, seriesIndex) => {
+    const isCategorySelected = store.selectedCategory === series.name
+    
+    const lineStyle = {
+      width: isCategorySelected ? 4 : 3,
+      color: series.color,
+      opacity: isCategorySelected ? 1 : 0.7
+    }
+    
+    const itemStyle = {
       color: series.color,
       borderWidth: 2,
       borderColor: '#fff'
     }
-  }))
+    
+    const result: echarts.SeriesOption = {
+      name: series.name,
+      type: 'line',
+      data: series.data,
+      smooth: true,
+      symbol: 'circle',
+      symbolSize: (dataIndex: number) => {
+        const isSelectedPoint = store.selectedPointIndex === dataIndex
+        return isSelectedPoint && isCategorySelected ? 14 : (isCategorySelected ? 10 : 8)
+      },
+      emphasis: {
+        itemStyle: {
+          borderWidth: 4
+        }
+      },
+      lineStyle,
+      itemStyle
+    }
+    
+    if (seriesIndex === 0 && selectedPointMarkLine) {
+      result.markLine = selectedPointMarkLine
+    }
+    
+    return result
+  })
   
   const option: echarts.EChartsOption = {
     title: {
@@ -84,11 +121,20 @@ function updateChart() {
     },
     tooltip: {
       trigger: 'axis',
+      triggerOn: 'mousemove',
       backgroundColor: 'rgba(255, 255, 255, 0.95)',
       borderColor: '#ddd',
       borderWidth: 1,
       textStyle: {
         color: '#333'
+      },
+      axisPointer: {
+        type: 'line',
+        lineStyle: {
+          type: 'dashed',
+          color: '#999',
+          width: 1
+        }
       },
       formatter: (params: any) => {
         const dateIndex = params[0].dataIndex
@@ -166,7 +212,8 @@ function updateChart() {
   chartInstance.value.setOption(option, true)
   
   chartInstance.value.dispatchAction({
-    type: 'hideTip'
+    type: 'downplay',
+    seriesIndex: visibleSeries.map((_, i) => i)
   })
   
   if (store.selectedCategory !== null) {
@@ -177,14 +224,6 @@ function updateChart() {
         seriesIndex: selectedSeriesIndex
       })
     }
-  }
-  
-  if (store.selectedPointIndex !== null) {
-    chartInstance.value.dispatchAction({
-      type: 'showTip',
-      seriesIndex: 0,
-      dataIndex: store.selectedPointIndex
-    })
   }
 }
 
