@@ -206,8 +206,9 @@ function updateChart() {
   }
   
   chartInstance.value.setOption(option, {
-    notMerge: true,
-    lazyUpdate: false
+    notMerge: false,
+    lazyUpdate: false,
+    replaceMerge: ['series']
   })
   
   chartInstance.value.dispatchAction({
