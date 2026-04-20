@@ -44,7 +44,26 @@ function updateChart() {
     store.isSeriesVisible(series.name)
   )
   
-  const series: echarts.SeriesOption[] = visibleSeries.map((series, _seriesIndex) => {
+  const markLineData: { xAxis: number }[] = []
+  if (store.selectedPointIndex !== null) {
+    markLineData.push({ xAxis: store.selectedPointIndex })
+  }
+  
+  const markLineConfig: echarts.SeriesOption['markLine'] = {
+    silent: true,
+    symbol: ['none', 'none'],
+    label: { show: false },
+    lineStyle: {
+      type: 'dashed',
+      color: '#5470c6',
+      width: 2
+    },
+    animation: true,
+    animationDuration: 300,
+    data: markLineData
+  }
+  
+  const series: echarts.SeriesOption[] = visibleSeries.map((series, seriesIndex) => {
     const isCategorySelected = store.selectedCategory === series.name
     
     const lineStyle = {
@@ -76,6 +95,10 @@ function updateChart() {
       },
       lineStyle,
       itemStyle
+    }
+    
+    if (seriesIndex === 0) {
+      result.markLine = markLineConfig
     }
     
     return result
@@ -183,7 +206,7 @@ function updateChart() {
   }
   
   chartInstance.value.setOption(option, {
-    notMerge: false,
+    notMerge: true,
     lazyUpdate: false
   })
   
