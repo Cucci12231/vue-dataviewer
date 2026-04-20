@@ -44,28 +44,7 @@ function updateChart() {
     store.isSeriesVisible(series.name)
   )
   
-  const hasSelection = store.selectedPointIndex !== null
-  
-  const markLineData: { xAxis: number }[] = []
-  if (hasSelection) {
-    markLineData.push({ xAxis: store.selectedPointIndex! })
-  }
-  
-  const markLineConfig: echarts.SeriesOption['markLine'] = {
-    silent: true,
-    symbol: ['none', 'none'],
-    label: { show: false },
-    lineStyle: {
-      type: 'dashed',
-      color: '#5470c6',
-      width: 2
-    },
-    animation: true,
-    animationDuration: 300,
-    data: markLineData
-  }
-  
-  const series: echarts.SeriesOption[] = visibleSeries.map((series, seriesIndex) => {
+  const series: echarts.SeriesOption[] = visibleSeries.map((series, _seriesIndex) => {
     const isCategorySelected = store.selectedCategory === series.name
     
     const lineStyle = {
@@ -99,10 +78,6 @@ function updateChart() {
       itemStyle
     }
     
-    if (seriesIndex === 0) {
-      result.markLine = markLineConfig
-    }
-    
     return result
   })
   
@@ -127,8 +102,12 @@ function updateChart() {
         color: '#333'
       },
       axisPointer: {
-        type: 'none',
-        show: false
+        type: 'line',
+        lineStyle: {
+          type: 'dashed',
+          color: '#999',
+          width: 1
+        }
       },
       formatter: (params: any) => {
         const dateIndex = params[0].dataIndex
@@ -177,9 +156,6 @@ function updateChart() {
       axisLabel: {
         color: '#666',
         fontSize: 11
-      },
-      axisPointer: {
-        show: false
       }
     },
     yAxis: {
@@ -206,8 +182,10 @@ function updateChart() {
     animationEasing: 'cubicOut'
   }
   
-  chartInstance.value.clear()
-  chartInstance.value.setOption(option)
+  chartInstance.value.setOption(option, {
+    notMerge: false,
+    lazyUpdate: false
+  })
   
   chartInstance.value.dispatchAction({
     type: 'downplay',
